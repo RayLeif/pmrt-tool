@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMRT计算器</title>
+<style>
+body { font-family: Arial; padding:20px; }
+select, button { width:100%; padding:10px; margin:10px 0; }
+.card { border:1px solid #ddd; padding:15px; border-radius:10px; margin-top:20px;}
+</style>
+</head>
+
+<body>
+
+<h2>PMRT决策计算器</h2>
+
+<select id="nodal">
+<option>N0</option>
+<option>1个SLN</option>
+<option>SLN2-3个</option>
+<option>1-3LN</option>
+<option>≥4LN</option>
+</select>
+
+<select id="subtype">
+<option>LuminalA</option>
+<option>LuminalB</option>
+<option>HER2+</option>
+<option>TNBC</option>
+</select>
+
+<select id="location">
+<option>外侧</option>
+<option>内侧/中央</option>
+</select>
+
+<select id="age">
+<option>≥50</option>
+<option>40-49</option>
+<option><40</option>
+</select>
+
+<select id="lvi">
+<option>否</option>
+<option>是</option>
+</select>
+
+<button onclick="calc()">计算</button>
+
+<div class="card" id="result"></div>
+
+<script>
+function calc(){
+let base=5;
+let nodal=document.getElementById("nodal").value;
+let subtype=document.getElementById("subtype").value;
+let age=document.getElementById("age").value;
+let lvi=document.getElementById("lvi").value;
+let location=document.getElementById("location").value;
+
+if(nodal=="1个SLN") base=8;
+if(nodal=="SLN2-3个") base=15;
+if(nodal=="1-3LN") base=20;
+if(nodal=="≥4LN") base=35;
+
+if(subtype=="TNBC") base+=10;
+if(subtype=="HER2+") base+=8;
+if(subtype=="LuminalB") base+=3;
+if(subtype=="LuminalA") base-=5;
+
+if(age=="<40") base+=5;
+if(age=="40-49") base+=2;
+
+if(lvi=="是") base+=5;
+
+let rrr=0.35;
+if(subtype=="TNBC") rrr=0.55;
+if(subtype=="HER2+") rrr=0.5;
+if(subtype=="LuminalB") rrr=0.45;
+
+let arr=(base*rrr).toFixed(1);
+
+let decision="可考虑不放疗";
+if(arr>=10) decision="强烈推荐放疗";
+else if(arr>=5) decision="建议放疗";
+
+let region="可减量";
+if(base>=25) region="胸壁+RNI";
+else if(base>=15) region="RNI为主";
+
+let imn="一般不需要";
+if(location=="内侧/中央" && base>=15) imn="建议IMN照射";
+
+document.getElementById("result").innerHTML=
+"基线风险："+base+"%<br>"+
+"ARR："+arr+"%<br>"+
+"放疗建议："+decision+"<br>"+
+"范围："+region+"<br>"+
+"IMN："+imn;
+}
+</script>
+
+</body>
+</html>
